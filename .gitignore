@@ -1,3 +1,7 @@
+data/CIFAR-10-C/gaussian_blur.npy
+data/CIFAR-10-C/gaussian_noise.npy
+data/CIFAR-10-C/glass_blur.npy
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
