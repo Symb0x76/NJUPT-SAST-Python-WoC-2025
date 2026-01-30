@@ -44,3 +44,44 @@ def scrape_index(page):
 
 
 def parse_index(html):
+    """Parse Douban Top250 page HTML and extract movie info.
+
+    Args:
+        html: HTML source of a Douban Top250 listing page.
+
+    Yields:
+        dict with keys: rank, title, director, actors, year,
+        country, genre, rating, votes, quote, url.
+    """
+    soup = BeautifulSoup(html, 'lxml')
+    items = soup.find_all('div', class_='item')
+    if not items:
+        return 
+    director_pattern = re.compile(r'导演:\s*(.+?)(?:\s+主演:|$)')
+    actors_pattern = re.compile(r'主演:\s*(.+)')
+    for item in items:
+        hd = item.find('div', class_='hd')
+        bd = item.find('div', class_='bd')
+        pic = item.find('div', class_='pic')
+
+        rank_em = pic.find('em') if pic else None
+        rank = rank_em.get_text(strip=True) if rank_em else None
+
+        link = hd.find('a') if hd else None
+        url = link['href'] if link else None
+
+        title_span = hd.find('span', class_='title') if hd else None
+        title = title_span.get_text(strip=True) if title_span else None
+
+        info_p = bd.find('p') if bd else None
+        info_text = info_p.get_text('\n', strip=True) if info_p else ''
+        lines = [l.strip() for l in info_text.split('\n') if l.strip()]
+
+        director = actors = year = country = genre = None
+
+        # TODO: add votes and quote fields
+        yield {
+            'rank': rank, 'title': title, 'director': director,
+            'actors': actors, 'year': year, 'country': country,
+            'genre': genre, 'rating': rating, 'url': url
+        }
