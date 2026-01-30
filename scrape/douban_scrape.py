@@ -78,10 +78,42 @@ def parse_index(html):
         lines = [l.strip() for l in info_text.split('\n') if l.strip()]
 
         director = actors = year = country = genre = None
+        if lines:
+            first = lines[0]
+            m = re.search(director_pattern, first)
+            if m:
+                director = m.group(1).strip().rstrip('...')
+            m2 = re.search(actors_pattern, first)
+            if m2:
+                actors = m2.group(1).strip().rstrip('...')
 
-        # TODO: add votes and quote fields
+        if len(lines) > 1:
+            parts = [p.strip() for p in lines[-1].split('/')]
+            if parts:
+                year = re.sub(r'[^\d]', '', parts[0])
+            if len(parts) > 1:
+                country = parts[1].strip()
+            if len(parts) > 2:
+                genre = parts[2].strip()
+
+        rating_span = bd.find('span', class_='rating_num') if bd else None
+        rating = float(rating_span.get_text(strip=True)) if rating_span else None
+
+        votes = None
+        if bd:
+            for span in bd.find_all('span'):
+                if '人评价' in span.get_text():
+                    votes = span.get_text(strip=True).replace('人评价', '')
+                    break
+
+        quote_p = bd.find('p', class_='quote') if bd else None
+        quote_span = quote_p.find('span') if quote_p else None
+        quote = quote_span.get_text(strip=True) if quote_span else None
+
         yield {
             'rank': rank, 'title': title, 'director': director,
             'actors': actors, 'year': year, 'country': country,
-            'genre': genre, 'rating': rating, 'url': url
+            'genre': genre, 'rating': rating, 'votes': votes,
+            'quote': quote, 'url': url
         }
+
