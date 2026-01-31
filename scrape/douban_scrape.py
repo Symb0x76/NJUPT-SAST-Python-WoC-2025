@@ -117,3 +117,12 @@ def parse_index(html):
             'quote': quote, 'url': url
         }
 
+
+def save_data(data):
+    name = data.get('title')
+    data_path = f'{RESULTS_DIR}/{name}.json'
+    json.dump(data, open(data_path, 'w', encoding='utf-8'),
+              ensure_ascii=False, indent=2)
+
+
+def main(page):
