@@ -138,3 +138,10 @@ def main(page):
 
 
 if __name__ == '__main__':
+    t_start = time.time()
+    for page in range(1, TOTAL_PAGE + 1):
+        main(page)
+        time.sleep(1)
+    elapsed = time.time() - t_start
+    logging.info('serial scraping done: %d pages, elapsed %.2fs',
+                 TOTAL_PAGE, elapsed)
