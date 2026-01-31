@@ -126,3 +126,15 @@ def save_data(data):
 
 
 def main(page):
+    index_html = scrape_index(page)
+    if not index_html:
+        return
+    movies = parse_index(index_html)
+    for movie in movies:
+        logging.info('get movie data %s', movie)
+        logging.info('saving data to json file')
+        save_data(movie)
+        logging.info('data saved successfully')
+
+
+if __name__ == '__main__':
