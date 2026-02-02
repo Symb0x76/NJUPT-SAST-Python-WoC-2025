@@ -30,3 +30,60 @@ DIRECTOR_PATTERN = re.compile(r'导演:\s*(.+?)(?:\s+主演:|$)')
 ACTORS_PATTERN = re.compile(r'主演:\s*(.+)')
 
 
+def parse_item(item):
+    hd = item.find('div', class_='hd')
+    bd = item.find('div', class_='bd')
+
+    pic = item.find('div', class_='pic')
+    rank_em = pic.find('em') if pic else None
+    rank = rank_em.get_text(strip=True) if rank_em else ''
+
+    link = hd.find('a') if hd else None
+    url = link['href'] if link else ''
+    title_span = hd.find('span', class_='title') if hd else None
+    title = title_span.get_text(strip=True) if title_span else ''
+
+    info_p = bd.find('p') if bd else None
+    info_text = info_p.get_text('\n', strip=True) if info_p else ''
+    lines = [l.strip() for l in info_text.split('\n') if l.strip()]
+
+    director = actors = year = country = genre = None
+    if lines:
+        first = lines[0]
+        m = re.search(DIRECTOR_PATTERN, first)
+        if m:
+            director = m.group(1).strip().rstrip('...')
+        m2 = re.search(ACTORS_PATTERN, first)
+        if m2:
+            actors = m2.group(1).strip().rstrip('...')
+
+    if len(lines) > 1:
+        parts = [p.strip() for p in lines[-1].split('/')]
+        if parts:
+            year = re.sub(r'[^\d]', '', parts[0])
+        if len(parts) > 1:
+            country = parts[1].strip()
+        if len(parts) > 2:
+            genre = parts[2].strip()
+
+    star_div = bd.find('div', class_='star') if bd else None
+    rating_span = star_div.find('span', class_='rating_num') if star_div else None
+    rating = float(rating_span.get_text(strip=True)) if rating_span else None
+
+    votes = None
+    if star_div:
+        for span in star_div.find_all('span'):
+            if '人评价' in span.get_text():
+                votes = span.get_text(strip=True).replace('人评价', '')
+                break
+
+    quote_span = bd.find('span', class_='inq') if bd else None
+    quote = quote_span.get_text(strip=True) if quote_span else None
+
+    return {
+        'rank': rank, 'title': title, 'director': director,
+        'actors': actors, 'year': year, 'country': country,
+        'genre': genre, 'rating': rating, 'votes': votes,
+        'quote': quote, 'url': url
+    }
+
