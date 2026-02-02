@@ -87,3 +87,21 @@ def parse_item(item):
         'quote': quote, 'url': url
     }
 
+
+async def fetch_page(session, start, sem):
+    """Fetch a single page asynchronously."""
+    url = f'{BASE_URL}?start={start}'
+    async with sem:
+        try:
+            async with session.get(url, timeout=aiohttp.ClientTimeout(total=10)) as resp:
+                resp.raise_for_status()
+                html = await resp.text()
+                soup = BeautifulSoup(html, 'lxml')
+                items = soup.find_all('div', class_='item')
+                logging.info('[async] start=%s fetched %d items', start, len(items))
+                await asyncio.sleep(0.15)
+                return [parse_item(it) for it in items]
+        except Exception:
+            logging.error('[async] start=%s request failed', start, exc_info=True)
+            return []
+
