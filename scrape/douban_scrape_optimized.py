@@ -116,3 +116,11 @@ async def scrape_all():
     for page_movies in results:
         movies.extend(page_movies)
     movies.sort(key=lambda x: int(x['rank']) if x['rank'].isdigit() else 999)
+    return movies
+
+
+def save_csv(movies, filepath):
+    os.makedirs(os.path.dirname(filepath), exist_ok=True)
+    with open(filepath, 'w', newline='', encoding='utf-8-sig') as f:
+        writer = csv.DictWriter(f, fieldnames=CSV_FIELDS)
+        writer.writeheader()
