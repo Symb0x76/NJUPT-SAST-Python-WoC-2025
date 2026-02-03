@@ -124,3 +124,18 @@ def save_csv(movies, filepath):
     with open(filepath, 'w', newline='', encoding='utf-8-sig') as f:
         writer = csv.DictWriter(f, fieldnames=CSV_FIELDS)
         writer.writeheader()
+        writer.writerows(movies)
+    logging.info('saved %d records -> %s', len(movies), filepath)
+
+
+async def main():
+    logging.info('Douban Top250 optimized scraper starting...')
+    t_start = time.time()
+    movies = await scrape_all()
+    async_elapsed = time.time() - t_start
+    logging.info('concurrent scraping done: %d movies, elapsed %.2fs', len(movies), async_elapsed)
+    save_csv(movies, CSV_FILE)
+
+
+if __name__ == '__main__':
+    asyncio.run(main())
