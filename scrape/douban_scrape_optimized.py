@@ -105,3 +105,14 @@ async def fetch_page(session, start, sem):
             logging.error('[async] start=%s request failed', start, exc_info=True)
             return []
 
+
+async def scrape_all():
+    """Concurrently scrape all 10 pages."""
+    sem = asyncio.Semaphore(CONCURRENCY)
+    async with aiohttp.ClientSession(headers=HEADERS) as session:
+        tasks = [fetch_page(session, start, sem) for start in range(0, 250, 25)]
+        results = await asyncio.gather(*tasks)
+    movies = []
+    for page_movies in results:
+        movies.extend(page_movies)
+    movies.sort(key=lambda x: int(x['rank']) if x['rank'].isdigit() else 999)
