@@ -26,3 +26,30 @@ CSV_FIELDS = ['rank', 'title', 'author', 'publisher', 'date',
 
 
 def _safe_float(text):
+    try:
+        return float(text) if text else 0.0
+    except ValueError:
+        return 0.0
+
+
+def scrape_page(url):
+    logging.info('scraping %s...', url)
+    try:
+        response = requests.get(url, headers=HEADERS, timeout=10)
+        if response.status_code == 200:
+            response.encoding = 'gb2312'
+            return response.text
+        logging.error('get invalid status code %s while scraping %s',
+                      response.status_code, url)
+    except requests.RequestException:
+        logging.error('error occurred while scraping %s', url, exc_info=True)
+
+
+def scrape_index(page):
+    url = BASE_URL.format(page)
+    return scrape_page(url)
+
+
+def parse_index(html):
+    soup = BeautifulSoup(html, 'lxml')
+    bang = soup.find('ul', class_='bang_list')
