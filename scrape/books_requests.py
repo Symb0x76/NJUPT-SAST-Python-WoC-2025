@@ -53,3 +53,26 @@ def scrape_index(page):
 def parse_index(html):
     soup = BeautifulSoup(html, 'lxml')
     bang = soup.find('ul', class_='bang_list')
+
+
+def parse_index(html):
+    soup = BeautifulSoup(html, 'lxml')
+    bang = soup.find('ul', class_='bang_list')
+    if not bang:
+        return
+
+    items = bang.find_all('li')
+    for li in items:
+        # rank
+        num_div = li.find('div', class_=re.compile(r'list_num'))
+        rank_text = num_div.get_text(strip=True) if num_div else '0'
+        rank = int(re.sub(r'\D', '', rank_text) or 0)
+
+        # title and link
+        name_div = li.find('div', class_='name')
+        a_tag = name_div.find('a') if name_div else None
+        title = a_tag.get('title', a_tag.get_text(strip=True)) if a_tag else ''
+        url = a_tag.get('href', '') if a_tag else ''
+
+        # TODO: add publisher, rating, price fields
+        yield {'rank': rank, 'title': title, 'url': url}
