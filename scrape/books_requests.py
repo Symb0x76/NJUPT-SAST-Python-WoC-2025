@@ -53,7 +53,6 @@ def scrape_index(page):
 def parse_index(html):
     soup = BeautifulSoup(html, 'lxml')
     bang = soup.find('ul', class_='bang_list')
-
     if not bang:
         return
 
@@ -88,9 +87,31 @@ def parse_index(html):
         # rating info
         star_div = li.find('div', class_='star')
         comments = 0
+        recommendation = ''
+        if star_div:
+            comment_a = star_div.find('a')
+            if comment_a:
+                m = re.search(r'(\d+)', comment_a.get_text(strip=True))
+                comments = int(m.group(1)) if m else 0
+            tj = star_div.find('span', class_='tuijian')
+            recommendation = tj.get_text(strip=True) if tj else ''
 
-        # TODO: add rating and price
+        # price info
+        price_div = li.find('div', class_='price')
+        price = original_price = 0.0
+        discount = ''
+        if price_div:
+            pn = price_div.find('span', class_='price_n')
+            price = _safe_float(pn.get_text(strip=True).lstrip('¥￥')) if pn else 0.0
+            pr = price_div.find('span', class_='price_r')
+            original_price = _safe_float(pr.get_text(strip=True).lstrip('¥￥')) if pr else 0.0
+            ps = price_div.find('span', class_='price_s')
+            discount = ps.get_text(strip=True) if ps else ''
+
         yield {
             'rank': rank, 'title': title, 'author': author,
-            'publisher': publisher, 'date': pub_date, 'url': url,
+            'publisher': publisher, 'date': pub_date,
+            'price': price, 'original_price': original_price,
+            'discount': discount, 'comments': comments,
+            'recommendation': recommendation, 'url': url,
         }
