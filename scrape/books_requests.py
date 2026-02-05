@@ -54,10 +54,6 @@ def parse_index(html):
     soup = BeautifulSoup(html, 'lxml')
     bang = soup.find('ul', class_='bang_list')
 
-
-def parse_index(html):
-    soup = BeautifulSoup(html, 'lxml')
-    bang = soup.find('ul', class_='bang_list')
     if not bang:
         return
 
@@ -74,5 +70,27 @@ def parse_index(html):
         title = a_tag.get('title', a_tag.get_text(strip=True)) if a_tag else ''
         url = a_tag.get('href', '') if a_tag else ''
 
-        # TODO: add publisher, rating, price fields
-        yield {'rank': rank, 'title': title, 'url': url}
+        # publisher info
+        pub_divs = li.find_all('div', class_='publisher_info')
+        author = pub_date = publisher = ''
+        if pub_divs:
+            first_a = pub_divs[0].find('a')
+            if first_a and first_a.has_attr('title'):
+                author = first_a['title']
+            else:
+                author = pub_divs[0].get_text(strip=True)
+        if len(pub_divs) >= 2:
+            span = pub_divs[1].find('span')
+            pub_date = span.get_text(strip=True) if span else ''
+            pa = pub_divs[1].find('a')
+            publisher = pa.get_text(strip=True) if pa else ''
+
+        # rating info
+        star_div = li.find('div', class_='star')
+        comments = 0
+
+        # TODO: add rating and price
+        yield {
+            'rank': rank, 'title': title, 'author': author,
+            'publisher': publisher, 'date': pub_date, 'url': url,
+        }
