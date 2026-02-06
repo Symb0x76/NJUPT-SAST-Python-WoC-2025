@@ -115,3 +115,14 @@ def parse_index(html):
             'discount': discount, 'comments': comments,
             'recommendation': recommendation, 'url': url,
         }
+
+
+def save_data(books):
+    os.makedirs(DATA_DIR, exist_ok=True)
+    with open(CSV_FILE, 'w', newline='', encoding='utf-8-sig') as f:
+        writer = csv.DictWriter(f, fieldnames=CSV_FIELDS)
+        writer.writeheader()
+        writer.writerows(books)
+    logging.info('saved %d records -> %s', len(books), CSV_FILE)
+
+
