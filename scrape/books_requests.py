@@ -126,3 +126,23 @@ def save_data(books):
     logging.info('saved %d records -> %s', len(books), CSV_FILE)
 
 
+def main(page):
+    index_html = scrape_index(page)
+    if not index_html:
+        return []
+    books = list(parse_index(index_html))
+    logging.info('page %d: got %d books', page, len(books))
+    return books
+
+
+if __name__ == '__main__':
+    logging.info('Dangdang bestseller sync scrape, %d pages', MAX_PAGES)
+    t_start = time.time()
+    all_books = []
+    for page in range(1, MAX_PAGES + 1):
+        books = main(page)
+        all_books.extend(books)
+        time.sleep(0.5)
+    elapsed = time.time() - t_start
+    logging.info('sync scraping done: %d books, elapsed %.2fs', len(all_books), elapsed)
+    save_data(all_books)
