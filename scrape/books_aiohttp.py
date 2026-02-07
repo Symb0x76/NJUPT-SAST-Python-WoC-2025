@@ -96,3 +96,23 @@ def parse_item(li):
 
 
 async def fetch_page(session, page, sem):
+    url = BASE_URL.format(page)
+    async with sem:
+        try:
+            async with session.get(url, timeout=aiohttp.ClientTimeout(total=15)) as resp:
+                resp.raise_for_status()
+                raw = await resp.read()
+                html = raw.decode('gb2312', errors='replace')
+                soup = BeautifulSoup(html, 'lxml')
+                bang = soup.find('ul', class_='bang_list')
+                items = bang.find_all('li') if bang else []
+                books = [parse_item(li) for li in items]
+                logging.info('page=%s fetched %d books', page, len(books))
+                await asyncio.sleep(0.15)
+                return books
+        except Exception:
+            logging.error('page=%s request failed', page, exc_info=True)
+            return []
+
+
+async def scrape_all():
