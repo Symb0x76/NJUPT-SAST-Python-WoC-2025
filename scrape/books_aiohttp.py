@@ -28,3 +28,71 @@ CSV_FIELDS = ['rank', 'title', 'author', 'publisher', 'date',
 
 
 
+def _safe_float(text):
+    try:
+        return float(text) if text else 0.0
+    except ValueError:
+        return 0.0
+
+
+def parse_item(li):
+    # rank
+    num_div = li.find('div', class_=re.compile(r'list_num'))
+    rank_text = num_div.get_text(strip=True) if num_div else '0'
+    rank = int(re.sub(r'\D', '', rank_text) or 0)
+
+    # title and link
+    name_div = li.find('div', class_='name')
+    a_tag = name_div.find('a') if name_div else None
+    title = a_tag.get('title', a_tag.get_text(strip=True)) if a_tag else ''
+    url = a_tag.get('href', '') if a_tag else ''
+
+    # publisher info
+    pub_divs = li.find_all('div', class_='publisher_info')
+    author = pub_date = publisher = ''
+    if pub_divs:
+        first_a = pub_divs[0].find('a')
+        if first_a and first_a.has_attr('title'):
+            author = first_a['title']
+        else:
+            author = pub_divs[0].get_text(strip=True)
+    if len(pub_divs) >= 2:
+        span = pub_divs[1].find('span')
+        pub_date = span.get_text(strip=True) if span else ''
+        pa = pub_divs[1].find('a')
+        publisher = pa.get_text(strip=True) if pa else ''
+
+    # rating info
+    star_div = li.find('div', class_='star')
+    comments = 0
+    recommendation = ''
+    if star_div:
+        comment_a = star_div.find('a')
+        if comment_a:
+            m = re.search(r'(\d+)', comment_a.get_text(strip=True))
+            comments = int(m.group(1)) if m else 0
+        tj = star_div.find('span', class_='tuijian')
+        recommendation = tj.get_text(strip=True) if tj else ''
+
+    # price info
+    price_div = li.find('div', class_='price')
+    price = original_price = 0.0
+    discount = ''
+    if price_div:
+        pn = price_div.find('span', class_='price_n')
+        price = _safe_float(pn.get_text(strip=True).lstrip('¥￥')) if pn else 0.0
+        pr = price_div.find('span', class_='price_r')
+        original_price = _safe_float(pr.get_text(strip=True).lstrip('¥￥')) if pr else 0.0
+        ps = price_div.find('span', class_='price_s')
+        discount = ps.get_text(strip=True) if ps else ''
+
+    return {
+        'rank': rank, 'title': title, 'author': author,
+        'publisher': publisher, 'date': pub_date,
+        'price': price, 'original_price': original_price,
+        'discount': discount, 'comments': comments,
+        'recommendation': recommendation, 'url': url,
+    }
+
+
+async def fetch_page(session, page, sem):
