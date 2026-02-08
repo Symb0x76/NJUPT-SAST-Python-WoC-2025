@@ -126,3 +126,11 @@ async def scrape_all():
     return books[:100]
 
 
+def save_csv(books, filepath):
+    os.makedirs(os.path.dirname(filepath), exist_ok=True)
+    with open(filepath, 'w', newline='', encoding='utf-8-sig') as f:
+        writer = csv.DictWriter(f, fieldnames=CSV_FIELDS)
+        writer.writeheader()
+        writer.writerows(books)
+    logging.info('saved %d records -> %s', len(books), filepath)
+
