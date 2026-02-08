@@ -134,3 +134,15 @@ def save_csv(books, filepath):
         writer.writerows(books)
     logging.info('saved %d records -> %s', len(books), filepath)
 
+
+async def main():
+    logging.info('Dangdang bestseller async scrape, %d pages', MAX_PAGES)
+    t_start = time.time()
+    books = await scrape_all()
+    elapsed = time.time() - t_start
+    logging.info('async scraping done: %d books, elapsed %.2fs', len(books), elapsed)
+    save_csv(books, CSV_FILE)
+
+
+if __name__ == '__main__':
+    asyncio.run(main())
