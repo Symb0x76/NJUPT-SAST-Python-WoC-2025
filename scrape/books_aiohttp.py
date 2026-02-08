@@ -116,3 +116,13 @@ async def fetch_page(session, page, sem):
 
 
 async def scrape_all():
+    sem = asyncio.Semaphore(CONCURRENCY)
+    async with aiohttp.ClientSession(headers=HEADERS) as session:
+        tasks = [fetch_page(session, p, sem) for p in range(1, MAX_PAGES + 1)]
+        results = await asyncio.gather(*tasks)
+    books = []
+    for page_books in results:
+        books.extend(page_books)
+    return books[:100]
+
+
