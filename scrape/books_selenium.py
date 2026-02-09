@@ -20,3 +20,22 @@ CSV_FIELDS = ['rank', 'title', 'author', 'publisher', 'date',
               'price', 'original_price', 'discount', 'comments',
               'recommendation', 'url']
 
+
+def _safe_float(text):
+    try:
+        return float(text) if text else 0.0
+    except ValueError:
+        return 0.0
+
+
+def _safe_text(element, css, attr=None):
+    try:
+        el = element.find_element(By.CSS_SELECTOR, css)
+        if attr:
+            return el.get_attribute(attr) or el.text.strip()
+        return el.text.strip()
+    except Exception:
+        return ''
+
+
+def get_browser():
