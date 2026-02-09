@@ -58,3 +58,24 @@ def scrape_index(browser, page):
 
 def parse_index(browser):
     items = browser.find_elements(By.CSS_SELECTOR, 'ul.bang_list li')
+
+
+def parse_index(browser):
+    items = browser.find_elements(By.CSS_SELECTOR, 'ul.bang_list li')
+    if not items:
+        return
+
+    for li in items:
+        try:
+            # rank
+            rank_text = _safe_text(li, 'div[class^=list_num]')
+            rank = int(re.sub(r'\D', '', rank_text) or 0)
+
+            # title and link
+            title = _safe_text(li, 'div.name a', attr='title')
+            url = _safe_text(li, 'div.name a', attr='href')
+
+            # TODO: add publisher, rating, price
+            yield {'rank': rank, 'title': title, 'url': url}
+        except Exception:
+            continue
