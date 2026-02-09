@@ -1,0 +1,22 @@
+import csv
+import logging
+import os
+import re
+import time
+from selenium import webdriver
+from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.common.by import By
+
+logging.basicConfig(level=logging.INFO,
+                    format='%(asctime)s - %(levelname)s: %(message)s')
+
+# Dangdang bestseller books - Selenium headless scraper
+
+BASE_URL = 'http://bang.dangdang.com/books/bestsellers/01.00.00.00.00.00-recent7-0-0-1-{}'
+MAX_PAGES = 5
+DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data')
+CSV_FILE = os.path.join(DATA_DIR, 'dangdang_selenium.csv')
+CSV_FIELDS = ['rank', 'title', 'author', 'publisher', 'date',
+              'price', 'original_price', 'discount', 'comments',
+              'recommendation', 'url']
+
