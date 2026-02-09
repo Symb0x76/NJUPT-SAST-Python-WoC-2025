@@ -39,3 +39,22 @@ def _safe_text(element, css, attr=None):
 
 
 def get_browser():
+    opts = Options()
+    opts.add_argument('--headless')
+    opts.add_argument('--blink-settings=imagesEnabled=false')
+    opts.add_argument('user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
+                      'AppleWebKit/537.36 Chrome/122.0.0.0')
+    opts.page_load_strategy = 'eager'
+    browser = webdriver.Chrome(options=opts)
+    browser.implicitly_wait(5)
+    return browser
+
+
+def scrape_index(browser, page):
+    url = BASE_URL.format(page)
+    logging.info('scraping %s...', url)
+    browser.get(url)
+
+
+def parse_index(browser):
+    items = browser.find_elements(By.CSS_SELECTOR, 'ul.bang_list li')
