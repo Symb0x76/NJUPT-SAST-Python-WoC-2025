@@ -119,3 +119,18 @@ def main(browser, page):
     logging.info('page %d: got %d books', page, len(books))
     return books
 
+
+if __name__ == '__main__':
+    logging.info('Dangdang bestseller scrape, %d pages', MAX_PAGES)
+    t_start = time.time()
+    browser = get_browser()
+    all_books = []
+    try:
+        for page in range(1, MAX_PAGES + 1):
+            books = main(browser, page)
+            all_books.extend(books)
+    finally:
+        browser.quit()
+    elapsed = time.time() - t_start
+    logging.info('Selenium scraping done: %d books, elapsed %.2fs', len(all_books), elapsed)
+    save_data(all_books[:100])
