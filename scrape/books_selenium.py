@@ -58,10 +58,6 @@ def scrape_index(browser, page):
 
 def parse_index(browser):
     items = browser.find_elements(By.CSS_SELECTOR, 'ul.bang_list li')
-
-
-def parse_index(browser):
-    items = browser.find_elements(By.CSS_SELECTOR, 'ul.bang_list li')
     if not items:
         return
 
@@ -75,7 +71,40 @@ def parse_index(browser):
             title = _safe_text(li, 'div.name a', attr='title')
             url = _safe_text(li, 'div.name a', attr='href')
 
-            # TODO: add publisher, rating, price
-            yield {'rank': rank, 'title': title, 'url': url}
+            # publisher info
+            pub_divs = li.find_elements(By.CSS_SELECTOR, 'div.publisher_info')
+            author = pub_date = publisher = ''
+            if pub_divs:
+                author = _safe_text(pub_divs[0], 'a', attr='title')
+                if not author:
+                    author = pub_divs[0].text.strip()
+            if len(pub_divs) >= 2:
+                pub_date = _safe_text(pub_divs[1], 'span')
+                publisher = _safe_text(pub_divs[1], 'a')
+
+            # rating info
+            ct = _safe_text(li, 'div.star a')
+            m = re.search(r'(\d+)', ct)
+            comments = int(m.group(1)) if m else 0
+            recommendation = _safe_text(li, 'span.tuijian')
+
+            # price info
+            price = _safe_float(_safe_text(li, 'span.price_n').lstrip('¥￥'))
+            original_price = _safe_float(_safe_text(li, 'span.price_r').lstrip('¥￥'))
+            discount = _safe_text(li, 'span.price_s')
+
+            yield {
+                'rank': rank, 'title': title, 'author': author,
+                'publisher': publisher, 'date': pub_date,
+                'price': price, 'original_price': original_price,
+                'discount': discount, 'comments': comments,
+                'recommendation': recommendation, 'url': url,
+            }
         except Exception:
             continue
+
+
+def save_data(books):
+    os.makedirs(DATA_DIR, exist_ok=True)
+    with open(CSV_FILE, 'w', newline='', encoding='utf-8-sig') as f:
+        writer = csv.DictWriter(f, fieldnames=CSV_FIELDS)
