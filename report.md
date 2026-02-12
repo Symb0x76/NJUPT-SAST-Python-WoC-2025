@@ -110,7 +110,7 @@ URL：`http://bang.dangdang.com/books/bestsellers/01.00.00.00.00.00-recent7-0-0-
 
 实测结果：
 - **100 条**商品
-- 耗时：**约2.32s**（相比串行加速约 **10x**）
+- 耗时：**约2.32s**
 
 #### 方案3：Selenium（无头渲染）
 
