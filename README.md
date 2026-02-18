@@ -4,8 +4,17 @@
 
 点击 [这里](https://njupt-sast.feishu.cn/wiki/GS5Vw6IDNiieVIkcf9MczzHInVf) 查看题目详情和提交要求。
 
-## 提交指引
+### Multi-Task Learning: Image Restoration & ClassificationAn implementation of a shared-encoder multi-task model (dubbed Ulikenet) designed to simultaneously denoise images and classify labels from the CIFAR-10 dataset using PyTorch.  
+## 🚀 Overview  
+This project addresses two tasks through a unified architecture:Image Restoration: A U-Net style decoder that reconstructs clean images from inputs corrupted with Gaussian noise.Image Classification: A multi-scale classification head that leverages features from multiple stages of the encoder to categorize images into 10 classes.  
+## 🏗️ Architecture  
+The model utilizes a shared ResNet-based encoder to extract features, followed by task-specific branches:Encoder: Consists of Residual Blocks (ResBlock) and a Convolutional Block Attention Module (CBAM) to refine high-level features.Restoration Head: Uses Transposed Convolutions with skip connections (Residual connections) from the encoder to preserve spatial detail.Classification Head: Employs Multi-Scale Feature Fusion, concatenating pooled features from intermediate stages ($128, 256, 512$ channels) to provide the classifier with a richer representation.  
 
-首先 fork 本仓库，在分支中进行开发，完成后提交 PR 到本仓库的对应分支即可。
+### 📊 Loss Function  
+We utilize a weighted MergeLoss to balance the two objectives:  $L_{total} = \lambda_{MSE} \cdot L_{MSE} + \lambda_{CE} \cdot L_{CE}$ Where $\lambda_{MSE}$ 
+is typically set to $500$ and $\lambda_{CE}$ to $1$ to account for the scale difference between pixel-wise reconstruction and cross-entropy.  
+    
+## 📈 Recent Optimizations   
+Feature Fusion: Added concatenation of intermediate feature maps to the classification head to prevent spatial information loss.  
+Weighted Loss: Implemented a customizable MergeLoss module for easier hyperparameter tuning.  
 
-> 由于题目较难，可以开发中途提交 PR，并且可以进行询问，标明“进行中”即可，评审时会酌情考虑。

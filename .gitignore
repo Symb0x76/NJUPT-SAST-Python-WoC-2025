@@ -1,3 +1,15 @@
+data/CIFAR-10-C/gaussian_blur.npy
+data/CIFAR-10-C/gaussian_noise.npy
+data/CIFAR-10-C/glass_blur.npy
+data/cifar-10-batches-py/batches.meta
+data/cifar-10-batches-py/data_batch_1
+data/cifar-10-batches-py/data_batch_2
+data/cifar-10-batches-py/data_batch_3
+data/cifar-10-batches-py/data_batch_4
+data/cifar-10-batches-py/data_batch_5
+data/cifar-10-batches-py/readme.html
+data/cifar-10-batches-py/test_batch
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
