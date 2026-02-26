@@ -3,13 +3,12 @@ import logging
 import os
 import re
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import requests
 from bs4 import BeautifulSoup
 
 logging.basicConfig(level=logging.INFO,
                     format='%(asctime)s - %(levelname)s: %(message)s')
-
-# Dangdang bestseller books - sync scraper (requests + bs4)
 
 BASE_URL = 'http://bang.dangdang.com/books/bestsellers/01.00.00.00.00.00-recent7-0-0-1-{}'
 HEADERS = {
@@ -18,6 +17,7 @@ HEADERS = {
                   'Chrome/122.0.0.0 Safari/537.36'
 }
 MAX_PAGES = 5
+WORKERS = 5
 DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data')
 CSV_FILE = os.path.join(DATA_DIR, 'dangdang_requests.csv')
 CSV_FIELDS = ['rank', 'title', 'author', 'publisher', 'date',
@@ -138,11 +138,19 @@ def main(page):
 if __name__ == '__main__':
     logging.info('Dangdang bestseller sync scrape, %d pages', MAX_PAGES)
     t_start = time.time()
+    page_books = {}
+    with ThreadPoolExecutor(max_workers=min(WORKERS, MAX_PAGES)) as executor:
+        futures = {
+            executor.submit(main, page): page
+            for page in range(1, MAX_PAGES + 1)
+        }
+        for future in as_completed(futures):
+            page = futures[future]
+            page_books[page] = future.result()
+
     all_books = []
     for page in range(1, MAX_PAGES + 1):
-        books = main(page)
-        all_books.extend(books)
-        time.sleep(0.5)
+        all_books.extend(page_books.get(page, []))
     elapsed = time.time() - t_start
     logging.info('sync scraping done: %d books, elapsed %.2fs', len(all_books), elapsed)
     save_data(all_books)
